@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solar System Explorer — Interactive 3D Solar System</title>
+  <meta name="description" content="Explore the solar system with interactive 2D and 3D views. Learn about all 8 planets with smooth animations, quizzes, and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-ring"></div>
+      <div class="loader-ring delay-1"></div>
+      <div class="loader-ring delay-2"></div>
+      <div class="loader-sun"></div>
+      <p class="loader-text">Exploring the Cosmos<span class="dots">...</span></p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header id="top-bar">
+    <div class="logo" id="logo-btn">
+      <span class="logo-text">Solar System</span>
+    </div>
+    <nav class="nav-actions">
+      <div class="search-wrapper" id="search-wrapper">
+        <button class="icon-btn" id="search-toggle-btn" aria-label="Search planets">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <input type="text" id="search-input" placeholder="Search a planet..." autocomplete="off" />
+        <ul id="search-results"></ul>
+      </div>
+      <button class="nav-btn" id="quiz-btn">🧠 Quiz</button>
+      <button class="nav-btn" id="toggle-3d-btn">🌐 3D Mode</button>
+      <button class="nav-btn mobile-menu-btn" id="mobile-menu-btn">☰</button>
+    </nav>
+  </header>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu" class="mobile-menu-overlay hidden">
+    <button class="mobile-close-btn" id="mobile-close-btn">✕</button>
+    <div class="mobile-menu-items">
+      <button class="mobile-nav-item" data-action="search">🔍 Search Planet</button>
+      <button class="mobile-nav-item" data-action="quiz">🧠 Quiz Mode</button>
+      <button class="mobile-nav-item" data-action="3d">🌐 3D Mode</button>
+    </div>
+  </div>
+
+  <!-- 2D Solar System View -->
+  <main id="solar-system-2d">
+    <div id="universe" class="universe">
+      <!-- Stars rendered by JS -->
+      <div id="solar-container" class="solar-container">
+        <!-- Sun -->
+        <div class="sun" id="sun">
+          <div class="sun-glow"></div>
+          <div class="sun-core"></div>
+          <div class="sun-flare f1"></div>
+          <div class="sun-flare f2"></div>
+          <div class="sun-flare f3"></div>
+        </div>
+        <!-- Orbits & Planets rendered by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- 3D Solar System View (Three.js canvas) -->
+  <div id="solar-system-3d" class="hidden">
+    <canvas id="three-canvas"></canvas>
+    <div id="threejs-tooltip" class="threejs-tooltip hidden"></div>
+  </div>
+
+  <!-- Sidebar Panel -->
+  <aside id="sidebar" class="sidebar">
+    <button class="sidebar-close" id="sidebar-close">✕</button>
+    <div class="sidebar-header">
+      <div class="sidebar-planet-icon" id="sidebar-icon"></div>
+      <h2 id="sidebar-title">Planet</h2>
+    </div>
+    <div class="sidebar-body">
+      <p id="sidebar-desc" class="sidebar-desc"></p>
+      <div class="sidebar-stats" id="sidebar-stats"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn-glow" id="sidebar-highlight-btn">✦ Highlight Planet</button>
+    </div>
+  </aside>
+
+  <!-- Info Card (floating, click on planet) -->
+  <div id="info-card" class="info-card hidden">
+    <button class="info-card-close" id="info-card-close">✕</button>
+    <h3 id="info-card-title"></h3>
+    <p id="info-card-desc"></p>
+    <button class="btn-outline" id="info-card-more">View Details →</button>
+  </div>
+
+  <!-- Tooltip (hover) -->
+  <div id="hover-tooltip" class="hover-tooltip hidden">
+    <strong id="tooltip-name"></strong>
+    <span id="tooltip-desc"></span>
+  </div>
+
+  <!-- Control Panel -->
+  <div id="control-panel" class="control-panel">
+    <button class="ctrl-btn" id="play-pause-btn" aria-label="Pause/Play orbits">
+      <span id="pp-icon">⏸</span>
+    </button>
+    <div class="speed-control">
+      <label for="speed-slider">Speed</label>
+      <input type="range" id="speed-slider" min="0" max="300" value="100" />
+      <span id="speed-value">1×</span>
+    </div>
+    <div class="zoom-control">
+      <button class="ctrl-btn small" id="zoom-in-btn">+</button>
+      <button class="ctrl-btn small" id="zoom-out-btn">−</button>
+      <button class="ctrl-btn small" id="zoom-reset-btn">⟳</button>
+    </div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div id="quiz-modal" class="modal-overlay hidden">
+    <div class="modal-card quiz-card">
+      <button class="modal-close" id="quiz-close">✕</button>
+      <h2 class="modal-title">🧠 Solar System Quiz</h2>
+      <div id="quiz-body">
+        <p id="quiz-question" class="quiz-question"></p>
+        <div id="quiz-options" class="quiz-options"></div>
+      </div>
+      <div id="quiz-result" class="quiz-result quiz-hidden">
+        <div class="quiz-score-ring">
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fill" id="score-ring" cx="60" cy="60" r="52"/>
+          </svg>
+          <span id="score-text" class="score-text">0/0</span>
+        </div>
+        <p id="quiz-message"></p>
+        <button class="btn-glow" id="quiz-restart">Play Again</button>
+      </div>
+      <div class="quiz-footer" id="quiz-footer">
+        <span id="quiz-progress">1 / 10</span>
+        <button class="btn-glow" id="quiz-next" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio -->
+  <audio id="click-sound" preload="auto">
+    <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=" type="audio/wav" />
+  </audio>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>
